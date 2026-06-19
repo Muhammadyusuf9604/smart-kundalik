@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Smart Kundalik — Xalqaro Xavfsiz Versiya</title>
+    
+    <!-- PWA MOBIL ILОVA SOZLAMALARI -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Smart Kundalik">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- GOOGLE FIREBASE KUTUBXONALARI -->
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --moliya: #10b981;
+            --eslatma: #f59e0b;
+            --xarajat: #8b5cf6;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --gray: #64748b;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5; margin: 0; padding: 15px; color: var(--dark);
+            transition: background 0.3s, color 0.3s;
+            -webkit-tap-highlight-color: transparent;
+            padding-top: calc(15px + env(safe-area-inset-top));
+        }
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        body.dark-mode .container { background: #1e293b; color: #f8fafc; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+        body.dark-mode input, body.dark-mode textarea, body.dark-mode select { background: #334155; color: white; border-color: #475569; }
+        body.dark-mode .setting-row { background: #334155; }
+        body.dark-mode .arxiv-item { background: #334155; border-color: #475569; color: white; }
+        body.dark-mode .back-btn { background: #334155; color: white; }
+
+        .container { max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        h1 { font-size: 20px; color: var(--primary); margin: 0; }
+        .settings-icon { font-size: 22px; cursor: pointer; background: none; border: none; }
+
+        .back-btn { background: #e2e8f0; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-bottom: 15px; display: none; width: 100%; text-align: left; }
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        .menu-card { padding: 22px; border-radius: 12px; color: white; font-weight: bold; text-align: center; cursor: pointer; font-size: 16px; transition: transform 0.1s; }
+        .menu-card:active { transform: scale(0.97); }
+        .bg-moliya { background: var(--moliya); }
+        .bg-eslatma { background: var(--eslatma); }
+        .bg-xarajat { background: var(--xarajat); }
+        .bg-arxiv { background: var(--gray); }
+
+        .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 14px; background: #f1f5f9; border-radius: 8px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
+        .switch { position: relative; display: inline-block; width: 46px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .3s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+        input, textarea, select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 14px; outline: none; }
+        
+        .voice-wrapper { display: flex; gap: 8px; align-items: stretch; }
+        .voice-btn { background: #e2e8f0; border: none; padding: 0 15px; border-radius: 8px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+        body.dark-mode .voice-btn { background: #475569; }
+        .voice-btn.recording { animation: pulse 1s infinite; background: var(--red) !important; color: white; }
+        @keyframes pulse { 0% {transform: scale(1);} 50% {transform: scale(1.04);} 100% {transform: scale(1);} }
+
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; text-align: center; font-size: 15px; margin-top: 10px; text-decoration: none; display: block; box-sizing: border-box; }
+        .btn:active { transform: scale(0.99); }
+        .btn-save { background: var(--moliya); }
+        .btn-done { background: #0ea5e9; }
+        .btn-delete { background: var(--red); }
+        .btn-support { background: #22c55e; margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+        .arxiv-item { padding: 14px; border-radius: 8px; background: #f1f5f9; border-left: 4px solid var(--gray); font-size: 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; transition: background 0.3s; }
+        .arxiv-item.overdue { background: #fee2e2; border-left-color: var(--red); color: #991b1b; }
+        body.dark-mode .arxiv-item.overdue { background: #7f1d1d; color: #fecdd3; border-left-color: var(--red); }
+        .arxiv-meta { font-size: 11px; color: var(--gray); font-weight: bold; margin-bottom: 4px; }
+        body.dark-mode .arxiv-meta { color: #94a3b8; }
+        .arxiv-item.overdue .arxiv-meta { color: var(--red); }
+        body.dark-mode .arxiv-item.overdue .arxiv-meta { color: #fecdd3; }
+        
+        .gift-banner { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 20px; border-radius: 12px; margin-bottom: 25px; text-align: center; }
+        .loading-screen { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.85); z-index: 9999; justify-content: center; align-items: center; font-weight: bold; color: var(--primary); font-size: 18px; }
+        body.dark-mode .loading-screen { background: rgba(15, 23, 42, 0.9); }
+        .loading-screen.active { display: flex; }
+        .archive-btn { background: none; border: none; color: var(--gray); cursor: pointer; font-weight: bold; font-size: 18px; padding: 5px; }
+        .forgot-link { display: block; text-align: right; margin-top: 8px; font-size: 13px; color: var(--primary); text-decoration: none; font-weight: 600; cursor: pointer; }
+        
+        .paywall-box { text-align: center; padding: 20px 10px; }
+        .paywall-price { font-size: 30px; font-weight: bold; color: var(--moliya); margin: 15px 0; }
+        .hint-text { font-size: 13px; color: var(--gray); margin-top: 8px; display: block; }
+    </style>
+</head>
+<body>
+
+<div id="globalLoader" class="loading-screen">☁️ Safe Server Connecting...</div>
+
+<div class="container">
+    <div class="header">
+        <h1 id="appTitle">Smart Kundalik</h1>
+        <button class="settings-icon" id="settingsMenuBtn" onclick="navigateTo('scrSozlamalar')" style="display:none;">⚙️</button>
+    </div>
+
+    <button class="back-btn" id="backBtn" onclick="goBack()">⬅️ Orqaga</button>
+
+    <!-- 0-BOSQICH: TIZIMGA KIRISH -->
+    <div id="scrAuth" class="screen active">
+        <div class="gift-banner" id="authBanner">
+            <h3>🎁 2 OY MUTLAQO BEPUL!</h3>
+            <p>Barcha premium funksiyalar, xavfsiz login-parol va real vaqt rejimida ishlovchi Google Bulutli bazasidan dastlabki 60 kun davomida bepul foydalanasiz!</p>
+        </div>
+
+        <div class="auth-box">
+            <h2 id="authTitle" style="margin-top:0; text-align: center;">Xavfsiz Kirish</h2>
+            <div class="form-group">
+                <label id="lblEmail">Email manzil (Login o'rnida) *</label>
+                <input type="email" id="authEmail" placeholder="name@mail.com">
+            </div>
+            <div class="form-group">
+                <label id="lblPassword">Parol (kamida 6 ta belgi) *</label>
+                <input type="password" id="authPassword" placeholder="******">
+                <span class="forgot-link" id="btnForgot" onclick="forgotPassword()">Parolni unutdingizmi?</span>
+            </div>
+            <button class="btn btn-save" id="btnLogin" onclick="handleAuth('login')">Kirish</button>
+            <button class="btn btn-done" style="background: var(--gray);" id="btnRegister" onclick="handleAuth('register')">Yangi profil ochish</button>
+        </div>
+    </div>
+
+    <!-- PULLIK OBUNA EKRANI (SBP AVTOMAT INTEGRATSIYA) -->
+    <div id="scrPaywall" class="screen">
+        <div class="paywall-box">
+            <h2 style="color: var(--red); margin-top: 0;" id="pwTitle">⏱️ Sinov muddati tugadi!</h2>
+            <p id="pwText1">Sizning dastlabki 2 oylik (60 kunlik) bepul foydalanish muddatingiz yakunlandi.</p>
+            <p id="pwText2">Ilovadan cheklovlarsiz foydalanishni davom ettirish uchun obunani yangilang:</p>
+            
+            <div class="paywall-price" id="rubPriceLoading">Hisoblanmoqda...</div>
+            
+            <button class="btn btn-save" style="background:#1d4ed8;" id="btnSbp" onclick="startSecurePayment()">📲 SBP orqali to'lash</button>
+            
